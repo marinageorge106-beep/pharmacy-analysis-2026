@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحليل إعلانات المنافسين | صيدلية بين إيديك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: rgba(255,255,255,.8);
+      --surface-strong: #ffffff;
+      --text: #17162a;
+      --muted: #686781;
+      --line: rgba(43, 35, 77, .1);
+      --primary: #8f5fb6;
+      --primary-2: #b57edc;
+      --dark: #1f1730;
+      --success: #31a89d;
+      --shadow: 0 18px 40px rgba(35,24,62,.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --max: 1280px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(181,126,220,.13), transparent 24%),
+        radial-gradient(circle at 100% 20%, rgba(49,168,157,.10), transparent 20%),
+        linear-gradient(180deg, #fbfbfe 0%, #f4f5fa 100%);
+    }
+    .container { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+    .nav-wrap {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
+      background: rgba(246,247,251,.72); border-bottom: 1px solid rgba(255,255,255,.25);
+    }
+    nav {
+      margin: 14px auto; width: min(calc(100% - 32px), var(--max));
+      background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.75);
+      box-shadow: var(--shadow); border-radius: 999px; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      display: grid; place-items: center; color: #fff; font-size: 20px;
+      box-shadow: 0 10px 20px rgba(143,95,182,.22);
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-weight: 700; padding: 8px 6px; position: relative;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .nav-links a.active::after, .nav-links a:hover::after {
+      content: ''; position: absolute; right: 0; left: 0; bottom: -2px; height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-2)); border-radius: 999px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, var(--dark), #2b2145);
+      color: #fff; border: 0; border-radius: 999px; padding: 13px 18px; font-weight: 800;
+      text-decoration: none; box-shadow: 0 12px 22px rgba(31,23,48,.18); cursor: pointer;
+    }
+    .hero { padding: 36px 0 24px; }
+    .hero-shell {
+      background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.68));
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: var(--shadow); border-radius: 34px; overflow: hidden; position: relative;
+    }
+    .hero-shell::before, .hero-shell::after {
+      content: ''; position: absolute; inset: auto; width: 340px; height: 340px; border-radius: 50%; filter: blur(20px);
+      pointer-events: none;
+    }
+    .hero-shell::before { top: -120px; left: -100px; background: rgba(181,126,220,.16); }
+    .hero-shell::after { bottom: -160px; right: -80px; background: rgba(49,168,157,.13); }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; padding: 48px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 14px;
+      background: rgba(143,95,182,.10); color: var(--primary); font-weight: 800; font-size: 14px;
+    }
+    h1 {
+      margin: 18px 0 14px; font-size: clamp(36px, 5vw, 64px); line-height: 1.06;
+      letter-spacing: -.8px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 60%, var(--primary-2) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p {
+      margin: 0; color: var(--muted); font-size: 19px; line-height: 1.95; max-width: 720px;
+    }
+    .hero-meta {
+      display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px;
+    }
+    .meta-pill {
+      background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px 16px; min-width: 170px;
+    }
+    .meta-pill .small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .meta-pill .big { font-size: 20px; font-weight: 900; margin-top: 3px; }
+    .hero-panel {
+      background: linear-gradient(180deg, #fff, rgba(255,255,255,.82));
+      border: 1px solid var(--line); border-radius: 28px; padding: 22px; align-self: stretch;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    .hero-panel h3 { margin: 0 0 14px; font-size: 18px; }
+    .mini-list { display: grid; gap: 12px; }
+    .mini-item {
+      display: flex; align-items: start; gap: 12px; padding: 14px; border-radius: 18px;
+      background: #fbfbff; border: 1px solid rgba(43,35,77,.06);
+    }
+    .mini-icon {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(143,95,182,.16), rgba(49,168,157,.14)); font-size: 18px;
+    }
+    .section { padding: 18px 0 6px; }
+    .section-head {
+      display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 18px;
+    }
+    .section-kicker { color: var(--primary); font-weight: 800; margin-bottom: 6px; letter-spacing: .2px; }
+    h2 { margin: 0; font-size: clamp(26px, 3vw, 38px); }
+    .section-desc { color: var(--muted); max-width: 720px; line-height: 1.9; }
+    .kpi-grid, .grid-3, .grid-4, .grid-2 { display: grid; gap: 18px; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.85));
+      border: 1px solid rgba(43,35,77,.08); border-radius: 26px; padding: 24px; box-shadow: var(--shadow);
+    }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::before {
+      content: ''; position: absolute; inset: 0 auto auto 0; width: 100%; height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .kpi-icon {
+      width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(143,95,182,.14), rgba(49,168,157,.14)); font-size: 22px;
+    }
+    .kpi-num { font-size: 42px; font-weight: 900; line-height: 1; margin: 14px 0 8px; }
+    .muted { color: var(--muted); }
+    .table-wrap { overflow: auto; }
+    table {
+      width: 100%; border-collapse: separate; border-spacing: 0; min-width: 860px;
+      background: rgba(255,255,255,.9); border: 1px solid rgba(43,35,77,.08); border-radius: 18px; overflow: hidden;
+    }
+    th, td { padding: 16px 14px; text-align: right; border-bottom: 1px solid rgba(43,35,77,.06); }
+    th { background: rgba(143,95,182,.08); color: var(--dark); font-size: 14px; }
+    tr:last-child td { border-bottom: 0; }
+    .brand-cell { font-weight: 800; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px;
+      background: rgba(143,95,182,.10); color: var(--primary); font-size: 12px; font-weight: 800;
+    }
+    .list { margin: 0; padding: 0 18px 0 0; display: grid; gap: 10px; line-height: 1.95; }
+    .list li::marker { color: var(--primary); }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .pill {
+      padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(43,35,77,.08);
+      background: rgba(255,255,255,.8); color: var(--text); font-weight: 700;
+    }
+    .chart-card canvas { width: 100% !important; height: 320px !important; }
+    .timeline { display: grid; gap: 14px; }
+    .timeline-item {
+      display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start;
+      background: #fff; border: 1px solid rgba(43,35,77,.08); border-radius: 18px; padding: 16px;
+    }
+    .week {
+      background: linear-gradient(135deg, rgba(143,95,182,.14), rgba(49,168,157,.12));
+      border-radius: 14px; padding: 14px; font-weight: 900; text-align: center;
+    }
+    .footer {
+      margin: 52px 0 40px; background: linear-gradient(135deg, #1f1730, #2d2248);
+      color: #fff; border-radius: 28px; padding: 28px; position: relative; overflow: hidden;
+    }
+    .footer::before {
+      content: ''; position: absolute; inset: auto auto -80px -80px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.06);
+    }
+    .footer-grid { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
+    .footer h3 { margin: 0 0 10px; font-size: 28px; }
+    .footer p { margin: 0; color: rgba(255,255,255,.78); line-height: 1.9; }
+    .small-note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+    @media (max-width: 1100px) {
+      .hero-grid, .kpi-grid, .grid-4, .grid-3, .grid-2, .footer-grid { grid-template-columns: 1fr 1fr; }
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      nav { border-radius: 26px; padding: 14px; }
+      .nav-links { display: none; }
+      .hero-grid, .kpi-grid, .grid-4, .grid-3, .grid-2, .footer-grid, .timeline-item { grid-template-columns: 1fr; }
+      .hero-grid { padding: 28px 20px; }
+      .meta-pill { min-width: unset; flex: 1 1 100%; }
+      .timeline-item { gap: 10px; }
+      h1 { font-size: 36px; }
+      .kpi-num { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav>
+      <div class="brand">
+        <div class="brand-badge">✦</div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">تقرير استراتيجي</div>
+          <div>صيدلية بين إيديك</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a class="active" href="#summary">الملخص</a>
+        <a href="#competitors">المنافسين</a>
+        <a href="#creative">الكريتيف</a>
+        <a href="#messaging">الرسائل</a>
+        <a href="#offers">العروض</a>
+        <a href="#angles">الزوايا</a>
+        <a href="#patterns">أنماط النجاح</a>
+        <a href="#opportunities">الفرص</a>
+        <a href="#recommendations">التوصيات</a>
+      </div>
+      <a class="btn" href="#recommendations">خطة التنفيذ</a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <section class="hero" id="summary">
+      <div class="hero-shell">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">📊 تحليل السوق الإعلاني | أبريل 2026</div>
+            <h1><span class="gradient-text">تحليل إعلانات المنافسين</span><br>لقطاع الجمال والعناية في مصر</h1>
+            <p>
+              خريطة تنفيذية مبنية على رصد المنافسين، أنماط الكريتيف، الرسائل البيعية، والعروض السائدة، بهدف تحويل التقرير من PDF ثابت إلى موقع احترافي يعرض نفس التقسيمة ويُستخدم كعرض استراتيجي فعلي أمام العميل.
+            </p>
+            <div class="hero-meta">
+              <div class="meta-pill">
+                <div class="small">آخر تحديث</div>
+                <div class="big">أبريل 2026</div>
+              </div>
+              <div class="meta-pill">
+                <div class="small">مرجعية التحليل</div>
+                <div class="big">Meta Ad Library</div>
+              </div>
+              <div class="meta-pill">
+                <div class="small">المنطقة الجغرافية</div>
+                <div class="big">جمهورية مصر العربية</div>
+              </div>
+            </div>
+          </div>
+          <aside class="hero-panel">
+            <h3>أبرز الخلاصات التنفيذية</h3>
+            <div class="mini-list">
+              <div class="mini-item"><div class="mini-icon">💸</div><div><strong>العروض الضخمة تحرك السوق</strong><div class="muted">الخصومات والحزم المجمعة عنصر حاسم في جذب العميل.</div></div></div>
+              <div class="mini-item"><div class="mini-icon">🎥</div><div><strong>الفيديو السريع هو البطل</strong><div class="muted">مدة 15–30 ثانية مع Hook واضح تحقق أفضل قابلية للمشاهدة.</div></div></div>
+              <div class="mini-item"><div class="mini-icon">🛡️</div><div><strong>الثقة قبل البيع</strong><div class="muted">الأمان، الأصالة، والدكتور/الصيدلي عناصر رفع تحويل أساسية.</div></div></div>
+              <div class="mini-item"><div class="mini-icon">🛒</div><div><strong>الروتين الكامل أقوى من المنتج الفردي</strong><div class="muted">المنافسون يبيعون الحل وليس منتجًا منفردًا.</div></div></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="tag">السوق</span><div class="kpi-icon">📢</div></div>
+          <div class="kpi-num">1,300</div>
+          <div class="muted">إعلان نشط ضمن رصد السوق العام</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="tag">العروض</span><div class="kpi-icon">🎁</div></div>
+          <div class="kpi-num">50%+</div>
+          <div class="muted">خصومات كبيرة تظهر بوضوح عند المنافسين</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="tag">الكريتيف</span><div class="kpi-icon">🎬</div></div>
+          <div class="kpi-num">15–30ث</div>
+          <div class="muted">متوسط الفيديوهات الأقوى بصريًا وسلوكيًا</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="tag">التموضع</span><div class="kpi-icon">📦</div></div>
+          <div class="kpi-num">Routine</div>
+          <div class="muted">النمط الغالب: بيع روتين/باكدج بدل منتج واحد</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="competitors">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01</div>
+          <h2>قائمة المنافسين</h2>
+        </div>
+        <div class="section-desc">نفس منطق التقرير الأصلي: أسماء المنافسين، المتابعين، التخصص، وطبيعة العرض المستخدم كأداة تحريك للمبيعات.</div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المنافس</th>
+              <th>المتابعين</th>
+              <th>التخصص</th>
+              <th>نوع العرض</th>
+              <th>قراءة سريعة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="brand-cell">Rhea Egypt</td>
+              <td>188K</td>
+              <td>زيوت جافة وعناية فاخرة</td>
+              <td>اشتري 2 وخد 2 / 3 منتجات بسعر مخفض</td>
+              <td>تمزج بين الإحساس الفاخر والخصم الكبير.</td>
+            </tr>
+            <tr>
+              <td class="brand-cell">Mood Hair Care</td>
+              <td>183K</td>
+              <td>أطقم عناية وتغذية</td>
+              <td>عروض كمية + Buy 2 Get 2</td>
+              <td>التركيز على تغذية الشعر مع قيمة مرتفعة مقابل السعر.</td>
+            </tr>
+            <tr>
+              <td class="brand-cell">Hepta Skin / Hair</td>
+              <td>160K</td>
+              <td>إنبات، تساقط، روتين متكامل</td>
+              <td>حزم “هيبتا ستارز” + خصومات موسمية + هدايا</td>
+              <td>يوظف الباكدجات كحل شامل بوضوح.</td>
+            </tr>
+            <tr>
+              <td class="brand-cell">Kirah Glow</td>
+              <td>79K</td>
+              <td>تفتيح وعناية فاخرة</td>
+              <td>تموضع رفاهي أكثر من كونه سعري</td>
+              <td>يراهن على التدليل والتجربة الراقية.</td>
+            </tr>
+            <tr>
+              <td class="brand-cell">Kayanek</td>
+              <td>51K</td>
+              <td>حزم عائلية وعناية شاملة</td>
+              <td>توفير ضخم في باكدج واحدة</td>
+              <td>منطق “كل احتياجاتك في مكان واحد”.</td>
+            </tr>
+            <tr>
+              <td class="brand-cell">Nouvique Egypt</td>
+              <td>33K</td>
+              <td>صبغات وشعر</td>
+              <td>جودة أوروبية + خصم سعري</td>
+              <td>يلعب على الجودة مع سعر تنافسي.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="small-note">يمكنك استبدال أو زيادة الصفوف حسب القائمة النهائية التي تريدين عرضها للعميل.</div>
+      </div>
+    </section>
+
+    <section class="section" id="creative">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">02</div>
+          <h2>تحليل الكريتيف</h2>
+        </div>
+        <div class="section-desc">التقسيمة هنا مطابقة لفصل الكريتيف: الأنماط السائدة، الهوك والسرد، ثم الإيقاع الزمني للفيديوهات.</div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>فيديوهات UGC</h3>
+          <ul class="list">
+            <li>المستخدم الحقيقي يرفع الإحساس بالمصداقية ويكسر الطابع الإعلاني المباشر.</li>
+            <li>الأفضل أداءً يكون بوجه واضح وتجربة شخصية أو عرض سريع للمشكلة والنتيجة.</li>
+            <li>يناسب منتجات الشعر، البشرة، والجاميز لأنه يسهّل الربط بين الشخص والمنتج.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>قبل / بعد</h3>
+          <ul class="list">
+            <li>ما زال من أكثر الأنماط الجاذبة بصريًا لأنه يختصر الرسالة في ثانية.</li>
+            <li>حتى عندما لا يتم عرض قبل/بعد حرفي، يتم الإيحاء بالتحسن السريع أو الفارق الملموس.</li>
+            <li>يحتاج صياغة إعلانية ذكية حتى لا يبدو مبالغًا أو ضعيف المصداقية.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>ظهور الخبراء</h3>
+          <ul class="list">
+            <li>الأطباء والصيادلة عنصر حاسم في رفع الثقة خصوصًا في السوق المصري.</li>
+            <li>المحتوى الناجح يبسّط المعلومة بدل أن يغرق في الشرح الطبي المعقد.</li>
+            <li>وجود الخبير يسهّل الانتقال من الوعي إلى الاعتبار الشرائي.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>الهوك</h3>
+          <ul class="list">
+            <li>غالبًا يبدأ من ألم مباشر: تساقط، شيب، هيشان، أو سعر عالي.</li>
+            <li>البديل الأقوى: سؤال صادم أو مقارنة توضح أن المشكلة ليست في العميل بل في الروتين الخطأ.</li>
+            <li>الهوك الأفضل هو الذي يجمع بين المشكلة والحل في أول 3 ثوانٍ.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>السرد</h3>
+          <ul class="list">
+            <li>الترتيب الغالب: مشكلة ← حل ← إثبات ← عرض ← CTA.</li>
+            <li>اللغة العامية المصرية تساعد على تقليل الحاجز النفسي ورفع القرب من الجمهور.</li>
+            <li>السرد الأفضل يبيع الروتين أو النتيجة الكاملة لا المنتج منفردًا.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>المدة</h3>
+          <ul class="list">
+            <li>15–30 ثانية هو الإطار الأقوى للريلز والإعلانات السريعة.</li>
+            <li>الفيديو القصير يحتاج نص واضح جدًا على الشاشة.</li>
+            <li>كل ثانية زائدة بلا قيمة تقلل الاحتفاظ وتضعف الإكمال.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="messaging">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">03</div>
+          <h2>الرسائل التسويقية</h2>
+        </div>
+        <div class="section-desc">الفصل الثالث في التقرير الأصلي: الوعود الرئيسية، نبرة الصوت، ومخاوف العميل التي تلعب عليها الرسالة الإعلانية.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>الوعود الرئيسية</h3>
+          <ul class="list">
+            <li><strong>نتيجة في 14 يوم:</strong> وعد سريع يرفع الحماس ويختصر وقت الانتظار ذهنيًا.</li>
+            <li><strong>أمان تام:</strong> الحديث عن المكونات، الترخيص، والأصلية لتقليل الشك.</li>
+            <li><strong>توفير حقيقي:</strong> إبراز القيمة المكتسبة وليس السعر فقط.</li>
+            <li><strong>حل كامل:</strong> ليس مجرد شامبو أو كريم، بل روتين أو نظام واضح.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>نبرة الصوت ومخاوف العميل</h3>
+          <ul class="list">
+            <li><strong>نبرة خبيرة وودودة:</strong> أقوى شخصية صوتية هي شخصية الخبير القريب من العميل.</li>
+            <li><strong>خوف التقليد:</strong> المنافسون يستفيدون بقوة من فكرة المنتجات المقلدة مقابل الأصلي.</li>
+            <li><strong>خوف ضياع الميزانية:</strong> العميل يريد الاطمئنان أن الفلوس ستتحول لنتيجة حقيقية.</li>
+            <li><strong>الخوف من الروتين الخاطئ:</strong> وهنا تظهر قوة المحتوى التعليمي.</li>
+          </ul>
+          <div class="pill-list">
+            <span class="pill">أصلي</span>
+            <span class="pill">مرخص</span>
+            <span class="pill">نتيجة ملحوظة</span>
+            <span class="pill">توفير</span>
+            <span class="pill">روتين صحيح</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="offers">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">04</div>
+          <h2>تحليل العروض</h2>
+        </div>
+        <div class="section-desc">نفس فكرة التقرير: الخصومات الكبيرة، عروض الكمية، والحزم التجميعية بوصفها الأنماط الأكثر ربحًا وتحويلًا.</div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>الخصومات الكبيرة</h3>
+          <p class="muted">تتراوح غالبًا بين 23% و50%، وتعمل بقوة على جذب العميل الجديد ودفعه لاتخاذ قرار أسرع.</p>
+          <ul class="list">
+            <li>تخلق شعورًا بالمكسب الفوري.</li>
+            <li>تخدم الإعلانات التحويلية المباشرة.</li>
+            <li>تحتاج إلى دعم ثقة حتى لا تبدو مبالَغًا فيها.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>عروض الكمية</h3>
+          <p class="muted">مثل: اشتري 2 وخد 2 مجانًا أو خصم على المنتج الثاني؛ وهي أقوى في رفع متوسط قيمة الطلب.</p>
+          <ul class="list">
+            <li>مناسبة للمنتجات المتكررة الاستهلاك.</li>
+            <li>تساعد على تصريف المخزون دون كسر كبير في قيمة البراند.</li>
+            <li>تزيد من الشعور بـ“الصفقة الذكية”.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>الحزم التجميعية</h3>
+          <p class="muted">روتين كامل من شامبو + بلسم + سيروم / أو منتج أساسي + مكمل + هدية بسعر واحد واضح.</p>
+          <ul class="list">
+            <li>تنقل الرسالة من بيع منتج إلى بيع حل كامل.</li>
+            <li>ترفع قيمة السلة وتعزز cross-sell.</li>
+            <li>العميل المصري يستجيب لها بقوة عندما تكون التسمية جذابة.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="angles">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">05</div>
+          <h2>أهم الزوايا التسويقية</h2>
+        </div>
+        <div class="section-desc">مطابقة للتقرير: أمان وثقة، توفير عائلي، نتيجة سريعة، رفاهية وتدليل.</div>
+      </div>
+      <div class="grid-4">
+        <div class="card"><h3>زاوية الأمان والثقة</h3><p class="muted">الحديث عن الأصلي، الترخيص، المكونات، وأن المنتج آمن للعميل أو للأسرة.</p></div>
+        <div class="card"><h3>زاوية التوفير العائلي</h3><p class="muted">باكدج واحدة تغطي احتياجات أكثر من شخص أو أكثر من خطوة في الروتين.</p></div>
+        <div class="card"><h3>زاوية النتيجة السريعة</h3><p class="muted">وعد زمني واضح يضرب على وتر الاستعجال والرغبة في التحسن القريب.</p></div>
+        <div class="card"><h3>زاوية الرفاهية والتدليل</h3><p class="muted">تحويل الاستخدام إلى تجربة صالون أو Self-care تضيف قيمة نفسية لا سعرية فقط.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="patterns">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">06</div>
+          <h2>أنماط النجاح</h2>
+        </div>
+        <div class="section-desc">الفصل الذي يحدد ما ينجح فعلًا في السوق: العروض، التحديات، المصداقية، والفيديوهات السريعة.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>الأنماط الفائزة</h3>
+          <ul class="list">
+            <li><strong>العروض الضخمة:</strong> “اشتري أكثر، وفّر أكثر” ما زالت أقوى رسالة بيعية.</li>
+            <li><strong>تحديات 30 يوم:</strong> تحوّل المنتج إلى برنامج / رحلة واضحة يسهل متابعتها.</li>
+            <li><strong>المصداقية والتوثيق:</strong> التراخيص والشهادات الحقيقية تقلل التردد وتدعم الإقناع.</li>
+            <li><strong>الفيديوهات السريعة:</strong> نص واضح + موسيقى ترند + لقطات مباشرة = وصول أعلى.</li>
+          </ul>
+        </div>
+        <div class="card chart-card">
+          <h3>توزيع أنماط النجاح</h3>
+          <canvas id="patternsChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="opportunities">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">07</div>
+          <h2>الفرص المتاحة</h2>
+        </div>
+        <div class="section-desc">مطابقة للصفحة الخاصة بالفرص: الرجال، الاستشارات، الاشتراكات، وتقنيات التجربة المسبقة.</div>
+      </div>
+      <div class="grid-4">
+        <div class="card"><h3>التركيز على الرجال</h3><p class="muted">هناك مساحة واضحة أقل تشبعًا في اللحية، الصلع الوراثي، والعناية الذكورية.</p></div>
+        <div class="card"><h3>الاستشارات المجانية</h3><p class="muted">خدمة تشخيص أو استشارة سريعة على واتساب أو التطبيق ترفع التحويل وتقلل التردد.</p></div>
+        <div class="card"><h3>الاشتراكات الدورية</h3><p class="muted">فكرة “اشحن روتينك كل شهر” تزيد الولاء وتخلق دخلًا أكثر استقرارًا.</p></div>
+        <div class="card"><h3>تجارب الواقع المعزز</h3><p class="muted">مناسبة للصبغات أو بعض فئات الجمال لتقليل التردد قبل الشراء.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="recommendations">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">08</div>
+          <h2>توصيات فورية قابلة للتنفيذ</h2>
+        </div>
+        <div class="section-desc">نفس جوهر التوصيات في التقرير الأصلي، لكن بصياغة أكثر عرضًا وتنفيذًا داخل الموقع.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <ul class="list">
+            <li><strong>إطلاق حزم عائلية:</strong> منتج أساسي + مكمل + هدية بعرض محدود واسم واضح.</li>
+            <li><strong>فيديوهات تعليمية قصيرة:</strong> يقدّمها صيدلي/دكتور أو UGC بصياغة بسيطة جدًا.</li>
+            <li><strong>تفعيل التقسيط وBNPL:</strong> لتقليل صدمة السعر مع الباكدجات الأعلى قيمة.</li>
+            <li><strong>حملة “الأصالة”:</strong> إبراز التراخيص والمنتجات الأصلية لمحاربة خوف التقليد.</li>
+            <li><strong>خدمة “اسأل الصيدلي”:</strong> كأداة ثقة وتحويل داخل الشات أو الواتساب.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>خطة 30 يوم المقترحة</h3>
+          <div class="timeline">
+            <div class="timeline-item"><div class="week">الأسبوع 1</div><div>إطلاق محتوى توعوي + Hook problem-based + تثبيت CTA موحد + بداية حملة أصالة.</div></div>
+            <div class="timeline-item"><div class="week">الأسبوع 2</div><div>طرح أول باكدج واضح + فيديو روتين + محتوى خبير/صيدلي + اختبار عرض خصم مقابل Bundle.</div></div>
+            <div class="timeline-item"><div class="week">الأسبوع 3</div><div>توسيع الاستهداف + محتوى UGC + إبراز الشهادات/المراجعات + إعادة تدوير الكريتيف الأفضل.</div></div>
+            <div class="timeline-item"><div class="week">الأسبوع 4</div><div>حملة تسريع تحويل + retargeting + push للاستشارة + تحليل النتائج وتثبيت winning offer.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">09</div>
+          <h2>الخلاصة التنفيذية</h2>
+        </div>
+        <div class="section-desc">ختام قوي بنفس روح التقرير الأصلي: السوق فيه فرص واضحة، والميزة الحقيقية في المصداقية الطبية + الحلول المتكاملة + السعر الذكي.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <p style="margin:0;line-height:2;color:var(--muted)">
+            سوق العناية بالبشرة والشعر في مصر مزدحم لكنه واضح الإشارات: من يربح ليس الأرخص فقط، بل البراند الذي يجمع بين عرض قوي، ثقة مرتفعة، ورسالة بسيطة تفهمها العميلة بسرعة. المنافسون يثبتون أن الباكدجات، الفيديوهات القصيرة، والرسائل التي تزيل الخوف من التقليد أو ضياع الميزانية هي الأكثر قابلية للتحويل.
+          </p>
+        </div>
+        <div class="card">
+          <ul class="list">
+            <li>إطلاق حملة “نظام 30 يوم” كإطار ثابت للروتين.</li>
+            <li>زيادة مساحات الاستشارة والتوجيه بدل البيع المباشر فقط.</li>
+            <li>توسيع الاستهداف للرجال والفئات الأقل تشبعًا.</li>
+            <li>بناء Mix ثابت: تعليم + بيع ذكي + باكدجات + ثقة.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <h3>صيدلية بين إيديك</h3>
+          <p>نسخة Premium من التقرير لتحويل تحليل المنافسين إلى موقع عرض استراتيجي جاهز للمشاركة والتطوير والرفع على GitHub Pages.</p>
+        </div>
+        <a class="btn" href="#summary">الرجوع للأعلى</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const ctx = document.getElementById('patternsChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['العروض الضخمة', 'تحدي 30 يوم', 'المصداقية', 'الفيديو القصير'],
+          datasets: [{
+            label: 'قوة الحضور في السوق',
+            data: [92, 74, 81, 88],
+            borderRadius: 14,
+            backgroundColor: ['#8f5fb6', '#31a89d', '#b57edc', '#2d2248']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#686781', font: { family: 'Cairo', size: 12 } } },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: '#686781', font: { family: 'Cairo' } },
+              grid: { color: 'rgba(43,35,77,.08)' }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
